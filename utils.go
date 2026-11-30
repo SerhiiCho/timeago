@@ -7,8 +7,22 @@ import (
 	"time"
 )
 
-func unixToTime(userDate int) time.Time {
-	return time.Unix(int64(userDate), 0)
+func unixToTime(sec int64) (time.Time, error) {
+	const (
+		minUnixSec = math.MinInt64 / 1_000_000_000
+		maxUnixSec = math.MaxInt64 / 1_000_000_000
+	)
+
+	if sec < minUnixSec || sec > maxUnixSec {
+		return time.Time{}, errorf("timestamp %d is out of range", sec)
+	}
+
+	t := time.Unix(sec, 0)
+	if t.Unix() != sec {
+		return time.Time{}, errorf("timestamp %d is out of range", sec)
+	}
+
+	return t, nil
 }
 
 func uintToTime(userDate uint64) (time.Time, error) {
@@ -16,7 +30,7 @@ func uintToTime(userDate uint64) (time.Time, error) {
 		return time.Time{}, errorf("timestamp %d overflows int64", userDate)
 	}
 
-	return unixToTime(int(userDate)), nil
+	return unixToTime(int64(userDate))
 }
 
 func parseLangSet(filePath string) (*LangSet, error) {

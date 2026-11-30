@@ -36,15 +36,15 @@ type timeNumbers struct {
 func (p *parser) dateToTime(date any) (time.Time, error) {
 	switch userDate := date.(type) {
 	case int:
-		return unixToTime(userDate), nil
+		return unixToTime(int64(userDate))
 	case int32:
-		return unixToTime(int(userDate)), nil
+		return unixToTime(int64(userDate))
 	case int64:
-		return unixToTime(int(userDate)), nil
+		return unixToTime(userDate)
 	case uint:
 		return uintToTime(uint64(userDate))
 	case uint32:
-		return unixToTime(int(userDate)), nil
+		return unixToTime(int64(userDate))
 	case uint64:
 		return uintToTime(userDate)
 	case string:
@@ -62,12 +62,12 @@ func (p *parser) dateToTime(date any) (time.Time, error) {
 }
 
 func strTimestampToTime(userDate string) (time.Time, error) {
-	sec, err := strconv.Atoi(userDate)
+	sec, err := strconv.ParseInt(userDate, 10, 64)
 	if err != nil {
-		return time.Time{}, err
+		return time.Time{}, errorf("%v", err)
 	}
 
-	return unixToTime(sec), nil
+	return unixToTime(sec)
 }
 
 func (p *parser) strToTime(userDate string) (time.Time, error) {

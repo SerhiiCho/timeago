@@ -2,6 +2,7 @@
 
 ## v4.0.1 (2026-11-30)
 
+- 🐛 Fixed timestamps near `int64` limits producing invalid negative month counts. `Parse` now returns an out-of-range error for timestamps outside the range `time.Unix` can represent. Closes [#62](https://github.com/SerhiiCho/timeago/issues/62).
 - 🐛 Fixed `OptUpcoming` removing the `ago` suffix for past dates. It now only suppresses the suffix for future dates. This option will be removed in `v5.0.0` so don't use it, future dates are handled automatically so passing it doesn't add any value. Closes [#59](https://github.com/SerhiiCho/timeago/issues/59).
 
 ## v4.0.0 (2026-11-25)

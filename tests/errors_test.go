@@ -161,3 +161,30 @@ func TestParseTimestampStringOverflow(t *testing.T) {
 		t.Errorf("want empty result, got %q instead", res)
 	}
 }
+
+func TestParseTimestampOutOfRange(t *testing.T) {
+	ago.Reconfigure(ago.Config{Language: ago.LangEn})
+
+	cases := []struct {
+		name string
+		date any
+	}{
+		{name: "max int64", date: int64(math.MaxInt64)},
+		{name: "min int64", date: int64(math.MinInt64)},
+		{name: "max int64 string", date: strconv.FormatInt(math.MaxInt64, 10)},
+		{name: "min int64 string", date: strconv.FormatInt(math.MinInt64, 10)},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			res, err := ago.Parse(tc.date)
+			if err == nil {
+				t.Fatalf("want an error for Parse(%v), got %q instead", tc.date, res)
+			}
+
+			if res != "" {
+				t.Errorf("want empty result, got %q instead", res)
+			}
+		})
+	}
+}
