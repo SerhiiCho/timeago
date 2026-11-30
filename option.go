@@ -7,6 +7,7 @@ const (
 	// in the future. This option is enabled by default, there
 	// is no need to pass it. It's available to keep backward
 	// compatibility with the previous versions.
+	// Deprecated: This option is deprecated and will be removed in v5.0.0
 	OptUpcoming opt = "upcoming"
 
 	// Upcoming option displays "OptOnline" if date interval withing

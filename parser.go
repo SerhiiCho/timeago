@@ -17,9 +17,10 @@ const (
 // parser holds the state of a single Parse call. Keeping it local
 // makes Parse safe to call from multiple goroutines.
 type parser struct {
-	conf    Config
-	langSet *LangSet
-	options []opt
+	conf     Config
+	langSet  *LangSet
+	options  []opt
+	isFuture bool
 }
 
 type timeNumbers struct {
@@ -146,6 +147,7 @@ func (p *parser) adjustTimesForLocation(t, now time.Time) (time.Time, time.Time,
 func (p *parser) computeTimeDiff(t, now time.Time) int {
 	timeInSec := int(now.Sub(t).Seconds())
 	if timeInSec < 0 {
+		p.isFuture = true
 		p.enableOption(OptUpcoming)
 		return -timeInSec
 	}
@@ -194,9 +196,10 @@ func (p *parser) findLangForms(timeInSec int, t, now time.Time) (LangForms, int)
 }
 
 func (p *parser) computeSuffix() string {
-	if p.optionIsEnabled(OptNoSuffix) || p.optionIsEnabled(OptUpcoming) {
+	if p.optionIsEnabled(OptNoSuffix) || p.isFuture {
 		return ""
 	}
+
 	return p.langSet.Ago
 }
 
