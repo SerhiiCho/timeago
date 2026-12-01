@@ -53,10 +53,10 @@ func TestCalendarMonthsBetween(t *testing.T) {
 			want: 3,
 		},
 		{
-			name: "same day with earlier time still counts as a full month",
+			name: "same day with earlier time does not count as a full month",
 			from: time.Date(2025, time.January, 1, 12, 0, 0, 0, time.UTC),
 			to:   time.Date(2025, time.February, 1, 0, 0, 0, 0, time.UTC),
-			want: 1,
+			want: 0,
 		},
 		{
 			name: "future anniversary is not affected by sub-day drift",

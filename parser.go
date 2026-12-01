@@ -221,11 +221,10 @@ func calendarMonthsBetween(t, now time.Time) int {
 
 	t = t.In(now.Location())
 
-	// Compare calendar days only. A sub-day drift between the two
-	// instants (for example the nanoseconds of time.Now()) should not
-	// shave off a whole month, especially for dates in the future.
-	t = time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, t.Location())
-	now = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	// Round to the second so microsecond drift between the caller's clock and
+	// ours can't make an exact N-month difference count as N-1.
+	t = t.Round(time.Second)
+	now = now.Round(time.Second)
 
 	months := (now.Year()-t.Year())*12 + int(now.Month()-t.Month())
 	if addMonthsClamped(t, months).After(now) {

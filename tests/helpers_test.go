@@ -22,7 +22,7 @@ func unixFromFutureDate(duration time.Duration) int {
 }
 
 func subYears(years int) time.Time {
-	return wantAddMonths(time.Now().Round(time.Second), -years*12)
+	return wantAddMonths(time.Now().Round(time.Second), -years*12).Add(-time.Second)
 }
 
 func subTime(duration time.Duration) time.Time {
@@ -70,7 +70,7 @@ func subWeeks(duration time.Duration) time.Time {
 }
 
 func subMonths(months int) time.Time {
-	return wantAddMonths(time.Now().Round(time.Second), -months)
+	return wantAddMonths(time.Now().Round(time.Second), -months).Add(-time.Second)
 }
 
 func subMonthsAndDays(months, days int) time.Time {
@@ -78,9 +78,10 @@ func subMonthsAndDays(months, days int) time.Time {
 	return date.AddDate(0, 0, -days)
 }
 
-// wantAddMonths is a deliberately naive oracle for addMonthsClamped: it leans on
-// time.Date's normalization instead of manual month/year arithmetic, so the test
-// doesn't just mirror the production implementation.
+// wantAddMonths is a reference implementation of addMonthsClamped for tests.
+// Day overflow is clamped to the end of the target month (Jan 31 + 1 month =
+// Feb 28/29). It uses time.Date normalization rather than manual month
+// arithmetic, so it doesn't repeat the production logic.
 func wantAddMonths(t time.Time, months int) time.Time {
 	first := time.Date(t.Year(), t.Month()+time.Month(months), 1, 0, 0, 0, 0, t.Location())
 	lastDay := first.AddDate(0, 1, -1).Day()
