@@ -1,8 +1,8 @@
 # Release Notes v4
 
-## Unreleased
+## v4.0.2 (2026-12-01)
 
-- 🐛 Fixed `Parse` errors for unsupported languages missing the `[Timeago]:` prefix and exposing the embedded language file path. The error now reads `[Timeago]: language "xx" is not supported`. Closes [#64](https://github.com/SerhiiCho/timeago/issues/64).
+- 🐛 Fixed `Parse` errors for unsupported languages missing the `[Timeago]:` prefix and exposing the embedded language file path. The error now reads `[Timeago]: language "xx" is not supported`. Closes [#64](https://github.com/SerhiiCho/timeago/issues/64) by [Beehtrix](https://github.com/Beehtrix).
 
 ## v4.0.1 (2026-11-30)
 
