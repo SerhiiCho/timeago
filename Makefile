@@ -20,7 +20,7 @@ test: build
 	@echo "✅ All tests passed!"
 
 .PHONY: test32
-check32: build
+test32: build
 	@$(RUN) env GOARCH=386 go test -count=1 -timeout 30s ./...
 	@echo "✅ All 32-bit tests passed!"
 
