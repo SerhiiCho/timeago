@@ -12,7 +12,9 @@ import (
 )
 
 func TestParseUintOverflow(t *testing.T) {
-	ago.Reconfigure(ago.Config{Language: ago.LangEn})
+	t.Cleanup(func() {
+		ago.Reconfigure(ago.Config{Language: ago.LangEn})
+	})
 
 	cases := []struct {
 		name string
@@ -43,7 +45,9 @@ func TestParseUintOverflow(t *testing.T) {
 }
 
 func TestParseInvalidDateString(t *testing.T) {
-	ago.Reconfigure(ago.Config{Language: ago.LangEn})
+	t.Cleanup(func() {
+		ago.Reconfigure(ago.Config{Language: ago.LangEn})
+	})
 
 	cases := []struct {
 		name string
@@ -86,7 +90,9 @@ func TestParseInvalidDateString(t *testing.T) {
 }
 
 func TestParseInvalidDateType(t *testing.T) {
-	ago.Reconfigure(ago.Config{Language: ago.LangEn})
+	t.Cleanup(func() {
+		ago.Reconfigure(ago.Config{Language: ago.LangEn})
+	})
 
 	cases := []any{nil, 1.5, true, []int{1}}
 
@@ -156,7 +162,9 @@ func TestParseInvalidLanguage(t *testing.T) {
 }
 
 func TestParseTimestampStringOverflow(t *testing.T) {
-	ago.Reconfigure(ago.Config{Language: ago.LangEn})
+	t.Cleanup(func() {
+		ago.Reconfigure(ago.Config{Language: ago.LangEn})
+	})
 
 	res, err := ago.Parse("9223372036854775808")
 	if err == nil {
@@ -226,7 +234,9 @@ func TestParseErrorsHavePrefix(t *testing.T) {
 }
 
 func TestParseTimestampOutOfRange(t *testing.T) {
-	ago.Reconfigure(ago.Config{Language: ago.LangEn})
+	t.Cleanup(func() {
+		ago.Reconfigure(ago.Config{Language: ago.LangEn})
+	})
 
 	cases := []struct {
 		name string
