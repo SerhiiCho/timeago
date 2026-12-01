@@ -18,15 +18,19 @@ func unixFromPastDate(subDuration time.Duration) int {
 }
 
 func unixFromFutureDate(duration time.Duration) int {
-	return int(addTime(duration).Add(time.Second - time.Nanosecond).Unix())
+	return int(addTime(duration + time.Second).Unix())
 }
 
 func subYears(years int) time.Time {
-	return wantAddMonths(time.Now().Truncate(time.Second), -years*12)
+	return wantAddMonths(time.Now().Round(time.Second), -years*12).Add(-time.Second)
 }
 
 func subTime(duration time.Duration) time.Time {
-	return time.Now().Add(-duration).Truncate(time.Second)
+	if duration == 0 {
+		return time.Now().Truncate(time.Second)
+	}
+
+	return time.Now().Add(-duration).Round(time.Second)
 }
 
 func addTime(duration time.Duration) time.Time {
@@ -37,12 +41,18 @@ func subSecs(duration time.Duration) time.Time {
 	return subTime(second * duration)
 }
 
+// secsAgo returns a time n whole seconds in the past. The extra 100ms
+// keeps timeago's rounding from counting it as n+1 seconds.
+func secsAgo(n int) time.Time {
+	return time.Now().Add(-time.Duration(n)*time.Second - 100*time.Millisecond)
+}
+
 func subMins(duration time.Duration) time.Time {
 	return subTime(minute * duration)
 }
 
 func addMins(duration time.Duration) time.Time {
-	return addTime(minute*duration + second)
+	return addTime(minute*duration + time.Second)
 }
 
 func subHours(duration time.Duration) time.Time {
@@ -50,7 +60,7 @@ func subHours(duration time.Duration) time.Time {
 }
 
 func addHours(duration time.Duration) time.Time {
-	return addTime(hour*duration + second)
+	return addTime(hour*duration + time.Second)
 }
 
 func subHoursAndMinutes(hours, mins time.Duration) time.Time {
@@ -66,17 +76,18 @@ func subWeeks(duration time.Duration) time.Time {
 }
 
 func subMonths(months int) time.Time {
-	return wantAddMonths(time.Now().Truncate(time.Second), -months)
+	return wantAddMonths(time.Now().Round(time.Second), -months).Add(-time.Second)
 }
 
 func subMonthsAndDays(months, days int) time.Time {
-	date := wantAddMonths(time.Now().Truncate(time.Second), -months)
+	date := wantAddMonths(time.Now().Round(time.Second), -months)
 	return date.AddDate(0, 0, -days)
 }
 
-// wantAddMonths is a deliberately naive oracle for addMonthsClamped: it leans on
-// time.Date's normalization instead of manual month/year arithmetic, so the test
-// doesn't just mirror the production implementation.
+// wantAddMonths is a reference implementation of addMonthsClamped for tests.
+// Day overflow is clamped to the end of the target month (Jan 31 + 1 month =
+// Feb 28/29). It uses time.Date normalization rather than manual month
+// arithmetic, so it doesn't repeat the production logic.
 func wantAddMonths(t time.Time, months int) time.Time {
 	first := time.Date(t.Year(), t.Month()+time.Month(months), 1, 0, 0, 0, 0, t.Location())
 	lastDay := first.AddDate(0, 1, -1).Day()

@@ -36,13 +36,13 @@ func uintToTime(userDate uint64) (time.Time, error) {
 func parseLangSet(filePath string) (*LangSet, error) {
 	content, err := langsFS.ReadFile(filePath)
 	if err != nil {
-		return nil, fmt.Errorf("could not read language file: %w", err)
+		return nil, errorf("could not read language file: %w", err)
 	}
 
 	langSet := &LangSet{}
 
 	if err := json.Unmarshal(content, &langSet); err != nil {
-		return nil, fmt.Errorf("could not unmarshal language file: %w", err)
+		return nil, errorf("could not unmarshal language file: %w", err)
 	}
 
 	return langSet, nil

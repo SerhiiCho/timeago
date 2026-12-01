@@ -60,10 +60,6 @@ func TestCustomTranslations(t *testing.T) {
 }
 
 func TestConfigureCustomTranslationsClearsCache(t *testing.T) {
-	t.Cleanup(func() {
-		ago.Reconfigure(ago.Config{Language: "en"})
-	})
-
 	ago.Reconfigure(ago.Config{Language: "en"})
 
 	date := unixFromPastDate(10 * time.Hour)

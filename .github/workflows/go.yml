@@ -30,4 +30,4 @@ jobs:
         run: make build
 
       - name: Run checks
-        run: make
+        run: make check

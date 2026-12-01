@@ -3,7 +3,9 @@ package tests
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -14,21 +16,28 @@ func TestParseUintOverflow(t *testing.T) {
 	ago.Reconfigure(ago.Config{Language: ago.LangEn})
 
 	cases := []struct {
-		name string
-		date any
+		name    string
+		date    any
+		bitness []int
 	}{
 		{
-			name: "max int64 + 1",
-			date: uint64(math.MaxInt64) + 1,
+			name:    "max int64 + 1",
+			date:    uint64(math.MaxInt64) + 1,
+			bitness: []int{32, 64},
 		},
 		{
-			name: "max uint + 1",
-			date: uint(math.MaxInt) + 1,
+			name:    "max uint + 1",
+			date:    uint(math.MaxInt) + 1,
+			bitness: []int{64},
 		},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			if !slices.Contains(tc.bitness, strconv.IntSize) {
+				t.Skipf("requires an architecture with bitness %v", tc.bitness)
+			}
+
 			res, err := ago.Parse(tc.date)
 			if err == nil {
 				t.Fatalf("want an error for Parse(%T), got %q instead", tc.date, res)
@@ -147,6 +156,11 @@ func TestParseInvalidLanguage(t *testing.T) {
 	if res != "" {
 		t.Errorf("want empty result, got %q instead", res)
 	}
+
+	want := `[Timeago]: language "xx" is not supported`
+	if err.Error() != want {
+		t.Errorf("want error %q, got %q instead", want, err.Error())
+	}
 }
 
 func TestParseTimestampStringOverflow(t *testing.T) {
@@ -159,6 +173,61 @@ func TestParseTimestampStringOverflow(t *testing.T) {
 
 	if res != "" {
 		t.Errorf("want empty result, got %q instead", res)
+	}
+
+	if !strings.HasPrefix(err.Error(), "[Timeago]: ") {
+		t.Errorf("want %q prefix, got %q instead", "[Timeago]: ", err.Error())
+	}
+}
+
+func TestParseErrorsHavePrefix(t *testing.T) {
+	ago.Reconfigure(ago.Config{Language: ago.LangEn})
+
+	cases := []struct {
+		name string
+		conf ago.Config
+		date any
+	}{
+		{
+			name: "unsupported language",
+			conf: ago.Config{Language: "pt"},
+			date: time.Now(),
+		},
+		{
+			name: "numeric string out of int64 range",
+			conf: ago.Config{Language: ago.LangEn},
+			date: "99999999999999999999",
+		},
+		{
+			name: "invalid datetime string",
+			conf: ago.Config{Language: ago.LangEn},
+			date: "not a date",
+		},
+		{
+			name: "unsupported type",
+			conf: ago.Config{Language: ago.LangEn},
+			date: 1.5,
+		},
+		{
+			name: "invalid location",
+			conf: ago.Config{Language: ago.LangEn, Location: "Mars/Olympus"},
+			date: time.Now(),
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ago.Reconfigure(tc.conf)
+
+			_, err := ago.Parse(tc.date)
+			if err == nil {
+				t.Fatal("want an error, got nil")
+			}
+
+			if !strings.HasPrefix(err.Error(), "[Timeago]: ") {
+				t.Errorf("want %q prefix, got %q instead", "[Timeago]: ", err.Error())
+			}
+		})
 	}
 }
 

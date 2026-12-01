@@ -19,6 +19,11 @@ test: build
 	@$(RUN) go test $(RACE) -count=1 -timeout 30s ./...
 	@echo "✅ All tests passed!"
 
+.PHONY: test32
+test32: build
+	@$(RUN) env GOARCH=386 go test -count=1 -timeout 30s ./...
+	@echo "✅ All 32-bit tests passed!"
+
 .PHONY: fmt
 fmt: build
 	@$(RUN) go fmt ./...
@@ -43,6 +48,6 @@ todo: build
 
 .PHONY: check
 check: RACE=-race
-check: test line fmt lint todo
+check: test test32 line fmt lint todo
 
 .DEFAULT_GOAL := test

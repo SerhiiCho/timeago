@@ -13,7 +13,7 @@ type Rule struct {
 	Other bool
 }
 
-var grammarRules = func(num int) map[string]*Rule {
+var grammarRules = func(num int64) map[string]*Rule {
 	return map[string]*Rule{
 		"en,nl,de,es,fr": {
 			Zero: num == 0,
@@ -46,7 +46,7 @@ var grammarRules = func(num int) map[string]*Rule {
 // rules. Numbers ending in 11-14 take the many form regardless of their
 // last digit (111 лет, 112 лет), so they are treated as a zero ending
 // and the one/few last-digit rules do not match.
-func slavicEnding(num int) int {
+func slavicEnding(num int64) int64 {
 	if lastTwo := num % 100; lastTwo >= 11 && lastTwo <= 14 {
 		return 0
 	}
@@ -54,7 +54,7 @@ func slavicEnding(num int) int {
 	return num % 10
 }
 
-func identifyGrammarRules(num int, lang string) (*Rule, error) {
+func identifyGrammarRules(num int64, lang string) (*Rule, error) {
 	rules := grammarRules(num)
 	if v, ok := rules[lang]; ok {
 		return v, nil

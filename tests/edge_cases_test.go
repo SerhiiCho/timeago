@@ -53,7 +53,7 @@ func TestParseFutureMonthAndYear(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			date := wantAddMonths(time.Now().Truncate(time.Second), tc.months)
+			date := wantAddMonths(time.Now().Round(time.Second), tc.months).Add(time.Second)
 			res, err := ago.Parse(date)
 			assertResult(t, tc.want, res, err)
 		})
@@ -63,7 +63,7 @@ func TestParseFutureMonthAndYear(t *testing.T) {
 func TestParseDateTimeString(t *testing.T) {
 	ago.Reconfigure(ago.Config{Language: ago.LangEn})
 
-	now := time.Now().Truncate(time.Second)
+	now := time.Now()
 
 	cases := []struct {
 		name string
@@ -72,12 +72,12 @@ func TestParseDateTimeString(t *testing.T) {
 	}{
 		{
 			name: "datetime string in the past",
-			date: now.UTC().Add(-5 * minute),
+			date: now.Add(-5 * minute).Round(time.Second).UTC(),
 			want: "5 minutes ago",
 		},
 		{
 			name: "datetime string in the future",
-			date: now.UTC().Add(5*minute + second),
+			date: now.Add(5*minute + time.Second).Round(time.Second).UTC(),
 			want: "5 minutes",
 		},
 	}
@@ -85,6 +85,41 @@ func TestParseDateTimeString(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			res, err := ago.Parse(tc.date.Format(time.DateTime))
+			assertResult(t, tc.want, res, err)
+		})
+	}
+}
+
+func TestParseMonthYearFlooring(t *testing.T) {
+	ago.Reconfigure(ago.Config{Language: ago.LangEn})
+
+	now := time.Now().Round(time.Second)
+
+	cases := []struct {
+		name string
+		date time.Time
+		want string
+	}{
+		{
+			name: "almost a year ago floors to months",
+			date: now.AddDate(-1, 0, 0).Add(time.Hour),
+			want: "11 months ago",
+		},
+		{
+			name: "almost a year ahead floors to months",
+			date: now.AddDate(1, 0, 0).Add(-time.Hour),
+			want: "11 months",
+		},
+		{
+			name: "almost two months ago floors to one month",
+			date: now.AddDate(0, -2, 0).Add(time.Hour),
+			want: "1 month ago",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			res, err := ago.Parse(tc.date)
 			assertResult(t, tc.want, res, err)
 		})
 	}
