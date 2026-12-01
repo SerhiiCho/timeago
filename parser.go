@@ -1,7 +1,9 @@
 package timeago
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"strconv"
 	"strings"
 	"time"
@@ -294,6 +296,10 @@ func (p *parser) newLangSet() (*LangSet, error) {
 
 	langSet, err := parseLangSet(filePath)
 	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil, errorf("language %q is not supported", p.conf.Language)
+		}
+
 		return nil, err
 	}
 

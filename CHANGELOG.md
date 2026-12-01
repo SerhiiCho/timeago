@@ -1,5 +1,9 @@
 # Release Notes v4
 
+## Unreleased
+
+- 🐛 Fixed `Parse` errors for unsupported languages missing the `[Timeago]:` prefix and exposing the embedded language file path. The error now reads `[Timeago]: language "xx" is not supported`. Closes [#64](https://github.com/SerhiiCho/timeago/issues/64).
+
 ## v4.0.1 (2026-11-30)
 
 - 🐛 Fixed timestamps near `int64` limits producing invalid negative month counts. `Parse` now returns an out-of-range error for timestamps outside the range `time.Unix` can represent. Closes [#62](https://github.com/SerhiiCho/timeago/issues/62).
