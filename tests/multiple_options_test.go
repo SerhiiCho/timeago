@@ -1,6 +1,7 @@
 package tests
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -8,11 +9,6 @@ import (
 )
 
 func TestParseWithMultipleFlags(t *testing.T) {
-	type TestCase struct {
-		date time.Time
-		res  string
-	}
-
 	cases := []struct {
 		date time.Time
 		res  string
@@ -39,23 +35,19 @@ func TestParseWithMultipleFlags(t *testing.T) {
 		{subYears(44), "44 years"},
 	}
 
-	for i := 0; i < 60; i++ {
-		cases = append(cases, TestCase{subSecs(time.Duration(i)), "Online"})
-	}
+	ago.Reconfigure(ago.Config{Language: ago.LangEn})
 
 	for _, tc := range cases {
-		t.Run("result for "+tc.date.String(), func(test *testing.T) {
-			ago.Reconfigure(ago.Config{Language: ago.LangEn})
-
+		t.Run(fmt.Sprintf("%s with Online and NoSuffix", tc.date), func(test *testing.T) {
 			res, err := ago.Parse(tc.date, ago.OptOnline, ago.OptNoSuffix)
+			assertResult(test, tc.res, res, err)
+		})
+	}
 
-			if err != nil {
-				test.Errorf("want nil error, got %v instead", err)
-			}
-
-			if res != tc.res {
-				test.Errorf("want %q, got %q instead", tc.res, res)
-			}
+	for secs := 0; secs < 60; secs++ {
+		t.Run(fmt.Sprintf("%d seconds ago is Online", secs), func(test *testing.T) {
+			res, err := ago.Parse(secsAgo(secs), ago.OptOnline, ago.OptNoSuffix)
+			assertResult(test, "Online", res, err)
 		})
 	}
 }

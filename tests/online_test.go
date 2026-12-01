@@ -1,6 +1,7 @@
 package tests
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -8,12 +9,10 @@ import (
 )
 
 func TestParseWithOnlineFlag(t *testing.T) {
-	type TestCase struct {
+	cases := []struct {
 		date time.Time
 		res  string
-	}
-
-	cases := []TestCase{
+	}{
 		{subMins(1), "1 minute ago"},
 		{subMins(2), "2 minutes ago"},
 		{subMins(9), "9 minutes ago"},
@@ -57,105 +56,93 @@ func TestParseWithOnlineFlag(t *testing.T) {
 		{subYears(100), "100 years ago"},
 	}
 
-	for i := 0; i < 60; i++ {
-		cases = append(cases, TestCase{subSecs(time.Duration(i)), "Online"})
-	}
-
 	ago.Reconfigure(ago.Config{Language: ago.LangEn})
 
 	for _, tc := range cases {
 		t.Run("result for "+tc.date.String(), func(test *testing.T) {
 			res, err := ago.Parse(tc.date, ago.OptOnline)
+			assertResult(test, tc.res, res, err)
+		})
+	}
 
-			if err != nil {
-				test.Errorf("want nil error, got %v instead", err)
-			}
-
-			if res != tc.res {
-				test.Errorf("want %q, got %q instead", tc.res, res)
-			}
+	for secs := 0; secs < 60; secs++ {
+		t.Run(fmt.Sprintf("%d seconds ago is Online", secs), func(test *testing.T) {
+			res, err := ago.Parse(secsAgo(secs), ago.OptOnline)
+			assertResult(test, "Online", res, err)
 		})
 	}
 }
 
 func TestOnlineThresholdConfiguration(t *testing.T) {
 	cases := []struct {
-		date      time.Time
+		secs      int
 		res       string
 		threshold int
 	}{
-		{subSecs(10), "Online", 12},
-		{subSecs(10), "10 seconds ago", 8},
-		{subSecs(20), "Online", 22},
-		{subSecs(20), "20 seconds ago", 18},
-		{subSecs(30), "Online", 32},
-		{subSecs(30), "30 seconds ago", 28},
-		{subSecs(40), "Online", 42},
-		{subSecs(40), "40 seconds ago", 38},
-		{subSecs(50), "Online", 52},
-		{subSecs(50), "50 seconds ago", 48},
-		{subSecs(53), "53 seconds ago", 5},
-		{subSecs(57), "Online", 60},
-		{subSecs(57), "57 seconds ago", 55},
+		{10, "Online", 12},
+		{10, "10 seconds ago", 8},
+		{20, "Online", 22},
+		{20, "20 seconds ago", 18},
+		{30, "Online", 32},
+		{30, "30 seconds ago", 28},
+		{40, "Online", 42},
+		{40, "40 seconds ago", 38},
+		{50, "Online", 52},
+		{50, "50 seconds ago", 48},
+		{53, "53 seconds ago", 5},
+		{57, "Online", 60},
+		{57, "57 seconds ago", 55},
 	}
 
 	for _, tc := range cases {
-		t.Run("result for "+tc.date.String(), func(test *testing.T) {
-			ago.Reconfigure(ago.Config{
-				Language:        ago.LangEn,
-				OnlineThreshold: tc.threshold,
-			})
+		t.Run(
+			fmt.Sprintf("%d seconds ago with threshold %d", tc.secs, tc.threshold),
+			func(test *testing.T) {
+				ago.Reconfigure(ago.Config{
+					Language:        ago.LangEn,
+					OnlineThreshold: tc.threshold,
+				})
 
-			out, err := ago.Parse(tc.date, ago.OptOnline)
-
-			if err != nil {
-				test.Errorf("want nil error, got %v instead", err)
-			}
-
-			if out != tc.res {
-				test.Errorf("want %q, got %q instead", tc.res, out)
-			}
-		})
+				out, err := ago.Parse(secsAgo(tc.secs), ago.OptOnline)
+				assertResult(test, tc.res, out, err)
+			},
+		)
 	}
 }
 
 func TestJustNowThresholdConfiguration(t *testing.T) {
 	cases := []struct {
-		date      time.Time
+		secs      int
 		res       string
 		threshold int
 	}{
-		{subSecs(10), "Только что", 12},
-		{subSecs(10), "10 секунд назад", 8},
-		{subSecs(20), "Только что", 22},
-		{subSecs(20), "20 секунд назад", 18},
-		{subSecs(30), "Только что", 32},
-		{subSecs(30), "30 секунд назад", 28},
-		{subSecs(40), "Только что", 42},
-		{subSecs(40), "40 секунд назад", 38},
-		{subSecs(50), "Только что", 52},
-		{subSecs(50), "50 секунд назад", 48},
-		{subSecs(53), "53 секунды назад", 5},
-		{subSecs(57), "Только что", 60},
-		{subSecs(57), "57 секунд назад", 55},
+		{10, "Только что", 12},
+		{10, "10 секунд назад", 8},
+		{20, "Только что", 22},
+		{20, "20 секунд назад", 18},
+		{30, "Только что", 32},
+		{30, "30 секунд назад", 28},
+		{40, "Только что", 42},
+		{40, "40 секунд назад", 38},
+		{50, "Только что", 52},
+		{50, "50 секунд назад", 48},
+		{53, "53 секунды назад", 5},
+		{57, "Только что", 60},
+		{57, "57 секунд назад", 55},
 	}
 
 	for _, tc := range cases {
-		t.Run("result for "+tc.date.String(), func(test *testing.T) {
-			ago.Reconfigure(ago.Config{
-				Language:         ago.LangRu,
-				JustNowThreshold: tc.threshold,
-			})
+		t.Run(
+			fmt.Sprintf("%d seconds ago with threshold %d", tc.secs, tc.threshold),
+			func(test *testing.T) {
+				ago.Reconfigure(ago.Config{
+					Language:         ago.LangRu,
+					JustNowThreshold: tc.threshold,
+				})
 
-			out, err := ago.Parse(tc.date, ago.OptJustNow)
-
-			if err != nil {
-				test.Errorf("want nil error, got %v instead", err)
-			}
-
-			if out != tc.res {
-				test.Errorf("want %q, got %q instead", tc.res, out)
-			}
-		})
+				out, err := ago.Parse(secsAgo(tc.secs), ago.OptJustNow)
+				assertResult(test, tc.res, out, err)
+			},
+		)
 	}
 }

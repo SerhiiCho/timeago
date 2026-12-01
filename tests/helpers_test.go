@@ -41,6 +41,12 @@ func subSecs(duration time.Duration) time.Time {
 	return subTime(second * duration)
 }
 
+// secsAgo returns a time n whole seconds in the past. The extra 100ms
+// keeps timeago's rounding from counting it as n+1 seconds.
+func secsAgo(n int) time.Time {
+	return time.Now().Add(-time.Duration(n)*time.Second - 100*time.Millisecond)
+}
+
 func subMins(duration time.Duration) time.Time {
 	return subTime(minute * duration)
 }
