@@ -1,6 +1,7 @@
 package tests
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -127,13 +128,9 @@ func TestParseBeWithSeconds(t *testing.T) {
 				test.Errorf("want nil error, got %v instead", err)
 			}
 
-			if res != tc.res[0] && res != tc.res[1] {
-				test.Errorf(
-					"want %q or %q, got %q instead",
-					tc.res[0],
-					tc.res[1],
-					res,
-				)
+			found := slices.Contains(tc.res, res)
+			if !found {
+				test.Errorf("want one of %q, got %q instead", tc.res, res)
 			}
 		})
 	}

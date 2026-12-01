@@ -1,6 +1,7 @@
 package tests
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -84,7 +85,7 @@ func TestParseEnWithSeconds(t *testing.T) {
 		{subSecs(22), []string{"22 seconds ago", "23 seconds ago"}},
 		{subSecs(30), []string{"30 seconds ago", "31 seconds ago"}},
 		{subSecs(59), []string{"59 seconds ago", "1 minute ago"}},
-		{subSecs(119), []string{"1 minute ago"}},
+		{subSecs(119), []string{"1 minute ago", "2 minutes ago"}},
 	}
 
 	for _, tc := range cases {
@@ -97,13 +98,9 @@ func TestParseEnWithSeconds(t *testing.T) {
 				test.Errorf("want nil error, got %v instead", err)
 			}
 
-			if res != tc.res[0] && res != tc.res[1] {
-				test.Errorf(
-					"want %q or %q, got %q instead",
-					tc.res[0],
-					tc.res[1],
-					res,
-				)
+			found := slices.Contains(tc.res, res)
+			if !found {
+				test.Errorf("want one of %q, got %q instead", tc.res, res)
 			}
 		})
 	}

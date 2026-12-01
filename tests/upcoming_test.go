@@ -63,11 +63,13 @@ func TestParseWithUpcomingFlag(t *testing.T) {
 		{subYears(77), "77 лет назад", "ru"},
 		{addMins(1), "1 minute", "en"},
 		{addHours(2), "2 hours", "en"},
+		{addTime(day + time.Second), "1 day", "en"},
+		{addTime(week + time.Second), "1 week", "en"},
 		{addHours(1), "1 час", "ru"},
 	}
 
 	for _, tc := range cases {
-		t.Run("result for "+tc.date.String(), func(test *testing.T) {
+		t.Run(tc.date.String(), func(test *testing.T) {
 			ago.Reconfigure(ago.Config{Language: tc.lang})
 
 			res, err := ago.Parse(tc.date, ago.OptUpcoming)

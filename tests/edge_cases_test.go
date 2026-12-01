@@ -63,7 +63,7 @@ func TestParseFutureMonthAndYear(t *testing.T) {
 func TestParseDateTimeString(t *testing.T) {
 	ago.Reconfigure(ago.Config{Language: ago.LangEn})
 
-	now := time.Now().Truncate(time.Second)
+	now := time.Now()
 
 	cases := []struct {
 		name string
@@ -72,12 +72,12 @@ func TestParseDateTimeString(t *testing.T) {
 	}{
 		{
 			name: "datetime string in the past",
-			date: now.UTC().Add(-5 * minute),
+			date: now.Add(-5 * minute).Round(time.Second).UTC(),
 			want: "5 minutes ago",
 		},
 		{
 			name: "datetime string in the future",
-			date: now.UTC().Add(5*minute + second),
+			date: now.Add(5*minute + time.Second).Round(time.Second).UTC(),
 			want: "5 minutes",
 		},
 	}

@@ -18,15 +18,19 @@ func unixFromPastDate(subDuration time.Duration) int {
 }
 
 func unixFromFutureDate(duration time.Duration) int {
-	return int(addTime(duration).Add(time.Second - time.Nanosecond).Unix())
+	return int(addTime(duration + time.Second).Unix())
 }
 
 func subYears(years int) time.Time {
-	return wantAddMonths(time.Now().Truncate(time.Second), -years*12)
+	return wantAddMonths(time.Now().Round(time.Second), -years*12)
 }
 
 func subTime(duration time.Duration) time.Time {
-	return time.Now().Add(-duration).Truncate(time.Second)
+	if duration == 0 {
+		return time.Now().Truncate(time.Second)
+	}
+
+	return time.Now().Add(-duration).Round(time.Second)
 }
 
 func addTime(duration time.Duration) time.Time {
@@ -42,7 +46,7 @@ func subMins(duration time.Duration) time.Time {
 }
 
 func addMins(duration time.Duration) time.Time {
-	return addTime(minute*duration + second)
+	return addTime(minute*duration + time.Second)
 }
 
 func subHours(duration time.Duration) time.Time {
@@ -50,7 +54,7 @@ func subHours(duration time.Duration) time.Time {
 }
 
 func addHours(duration time.Duration) time.Time {
-	return addTime(hour*duration + second)
+	return addTime(hour*duration + time.Second)
 }
 
 func subHoursAndMinutes(hours, mins time.Duration) time.Time {
@@ -66,11 +70,11 @@ func subWeeks(duration time.Duration) time.Time {
 }
 
 func subMonths(months int) time.Time {
-	return wantAddMonths(time.Now().Truncate(time.Second), -months)
+	return wantAddMonths(time.Now().Round(time.Second), -months)
 }
 
 func subMonthsAndDays(months, days int) time.Time {
-	date := wantAddMonths(time.Now().Truncate(time.Second), -months)
+	date := wantAddMonths(time.Now().Round(time.Second), -months)
 	return date.AddDate(0, 0, -days)
 }
 

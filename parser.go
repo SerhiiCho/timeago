@@ -95,9 +95,7 @@ func (p *parser) strToTime(userDate string) (time.Time, error) {
 	return parsedTime, nil
 }
 
-func (p *parser) computeTimeSince(t time.Time) (string, error) {
-	now := time.Now()
-
+func (p *parser) computeTimeSince(t, now time.Time) (string, error) {
 	// Adjust times based on location if provided
 	var err error
 	if t, now, err = p.adjustTimesForLocation(t, now); err != nil {
@@ -147,14 +145,15 @@ func (p *parser) adjustTimesForLocation(t, now time.Time) (time.Time, time.Time,
 
 // computeTimeDiff returns the absolute time difference in seconds.
 func (p *parser) computeTimeDiff(t, now time.Time) int64 {
-	timeInSec := now.Unix() - t.Unix()
-	if timeInSec < 0 {
+	diff := now.Sub(t)
+	if diff < 0 {
 		p.isFuture = true
 		p.enableOption(OptUpcoming)
-		return -timeInSec
+		diff = -diff
 	}
 
-	return timeInSec
+	// round to the nearest second. 1.2 -> 1 sec, 1.6 -> 2 sec
+	return int64(diff.Round(time.Second) / time.Second)
 }
 
 func (p *parser) mergeFinalOutput(timeNum int64, timeUnit, suffix string) string {

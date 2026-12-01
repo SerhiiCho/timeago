@@ -3,6 +3,7 @@
 ## v4.0.2 (2026-12-01)
 
 - 🐛 Fixed incorrect results and timestamp parsing on 32-bit architectures. Timestamps and time differences now stay in `int64`. Closes [#61](https://github.com/SerhiiCho/timeago/issues/61).
+- 🐛 Fixed future dates created close to `time.Now()` showing one unit less because of sub-second drift in the time difference calculation. Closes [#63](https://github.com/SerhiiCho/timeago/issues/63).
 - 🐛 Fixed `Parse` errors for unsupported languages missing the `[Timeago]:` prefix and exposing the embedded language file path. The error now reads `[Timeago]: language "xx" is not supported`. Closes [#64](https://github.com/SerhiiCho/timeago/issues/64) by [Beehtrix](https://github.com/Beehtrix).
 
 ## v4.0.1 (2026-11-30)

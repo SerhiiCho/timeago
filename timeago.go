@@ -2,6 +2,7 @@ package timeago
 
 import (
 	"sync"
+	"time"
 )
 
 var (
@@ -25,6 +26,9 @@ var (
 // 2. Type from Go time package: time.Time
 // 3. Datetime string in format 'YYYY-MM-DD HH:MM:SS': string
 func Parse(date any, opts ...opt) (string, error) {
+	// we grab current time as soon as we can
+	now := time.Now()
+
 	p := &parser{
 		conf:    getConfig(),
 		options: append([]opt{}, opts...),
@@ -35,7 +39,7 @@ func Parse(date any, opts ...opt) (string, error) {
 		return "", err
 	}
 
-	return p.computeTimeSince(t)
+	return p.computeTimeSince(t, now)
 }
 
 // Configure applies the given configuration to the timeago without
