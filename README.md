@@ -33,10 +33,10 @@ make test
 
 - `make build` - Build the checks container image
 - `make test` - Run all tests
-- `make check32` - Run all tests for 32-bit architectures
+- `make test32` - Run all tests for 32-bit architectures
 - `make fmt` - Format Go code
 - `make lint` - Run linter
-- `make check` - Combines commands like: test, fmt, lint
+- `make check` - Combines commands like: test, test32, fmt, lint
 - `make` - Defaults to `make check`
 
 Commands use `podman-compose` by default. To use Docker Compose instead, override `OCI`:

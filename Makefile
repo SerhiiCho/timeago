@@ -48,6 +48,6 @@ todo: build
 
 .PHONY: check
 check: RACE=-race
-check: test line fmt lint todo
+check: test test32 line fmt lint todo
 
 .DEFAULT_GOAL := test
