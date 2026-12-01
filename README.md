@@ -33,6 +33,7 @@ make test
 
 - `make build` - Build the checks container image
 - `make test` - Run all tests
+- `make check32` - Run all tests for 32-bit architectures
 - `make fmt` - Format Go code
 - `make lint` - Run linter
 - `make check` - Combines commands like: test, fmt, lint

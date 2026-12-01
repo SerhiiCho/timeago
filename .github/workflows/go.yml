@@ -30,4 +30,7 @@ jobs:
         run: make build
 
       - name: Run checks
-        run: make
+        run: make check
+
+      - name: Run 32-bit tests
+        run: make test32

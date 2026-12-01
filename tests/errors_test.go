@@ -3,6 +3,7 @@ package tests
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -17,21 +18,28 @@ func TestParseUintOverflow(t *testing.T) {
 	})
 
 	cases := []struct {
-		name string
-		date any
+		name    string
+		date    any
+		bitness []int
 	}{
 		{
-			name: "max int64 + 1",
-			date: uint64(math.MaxInt64) + 1,
+			name:    "max int64 + 1",
+			date:    uint64(math.MaxInt64) + 1,
+			bitness: []int{32, 64},
 		},
 		{
-			name: "max uint + 1",
-			date: uint(math.MaxInt) + 1,
+			name:    "max uint + 1",
+			date:    uint(math.MaxInt) + 1,
+			bitness: []int{64},
 		},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			if !slices.Contains(tc.bitness, strconv.IntSize) {
+				t.Skipf("requires an architecture with bitness %v", tc.bitness)
+			}
+
 			res, err := ago.Parse(tc.date)
 			if err == nil {
 				t.Fatalf("want an error for Parse(%T), got %q instead", tc.date, res)

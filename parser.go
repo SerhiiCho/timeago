@@ -26,13 +26,13 @@ type parser struct {
 }
 
 type timeNumbers struct {
-	Seconds int
-	Minutes int
-	Hours   int
-	Days    int
-	Weeks   int
-	Months  int
-	Years   int
+	Seconds int64
+	Minutes int64
+	Hours   int64
+	Days    int64
+	Weeks   int64
+	Months  int64
+	Years   int64
 }
 
 func (p *parser) dateToTime(date any) (time.Time, error) {
@@ -113,11 +113,11 @@ func (p *parser) computeTimeSince(t time.Time) (string, error) {
 
 	p.langSet = langSet
 
-	if p.optionIsEnabled(OptOnline) && timeInSec < p.conf.OnlineThreshold {
+	if p.optionIsEnabled(OptOnline) && timeInSec < int64(p.conf.OnlineThreshold) {
 		return langSet.Online, nil
 	}
 
-	if p.optionIsEnabled(OptJustNow) && timeInSec < p.conf.JustNowThreshold {
+	if p.optionIsEnabled(OptJustNow) && timeInSec < int64(p.conf.JustNowThreshold) {
 		return langSet.JustNow, nil
 	}
 
@@ -146,8 +146,8 @@ func (p *parser) adjustTimesForLocation(t, now time.Time) (time.Time, time.Time,
 }
 
 // computeTimeDiff returns the absolute time difference in seconds.
-func (p *parser) computeTimeDiff(t, now time.Time) int {
-	timeInSec := int(now.Sub(t).Seconds())
+func (p *parser) computeTimeDiff(t, now time.Time) int64 {
+	timeInSec := now.Unix() - t.Unix()
 	if timeInSec < 0 {
 		p.isFuture = true
 		p.enableOption(OptUpcoming)
@@ -157,19 +157,19 @@ func (p *parser) computeTimeDiff(t, now time.Time) int {
 	return timeInSec
 }
 
-func (p *parser) mergeFinalOutput(timeNum int, timeUnit, suffix string) string {
+func (p *parser) mergeFinalOutput(timeNum int64, timeUnit, suffix string) string {
 	replacer := strings.NewReplacer(
 		"{timeUnit}", timeUnit,
-		"{num}", strconv.Itoa(timeNum),
+		"{num}", strconv.FormatInt(timeNum, 10),
 		"{ago}", suffix,
 	)
 
 	return strings.TrimSpace(replacer.Replace(p.langSet.Format))
 }
 
-func (p *parser) findLangForms(timeInSec int, t, now time.Time) (LangForms, int) {
-	nums := calculateTimeNumbers(float64(timeInSec))
-	nums.Months = calendarMonthsBetween(t, now)
+func (p *parser) findLangForms(timeInSec int64, t, now time.Time) (LangForms, int64) {
+	nums := calculateTimeNumbers(timeInSec)
+	nums.Months = int64(calendarMonthsBetween(t, now))
 	nums.Years = nums.Months / 12
 
 	switch {
@@ -205,13 +205,13 @@ func (p *parser) computeSuffix() string {
 	return p.langSet.Ago
 }
 
-func calculateTimeNumbers(secs float64) timeNumbers {
+func calculateTimeNumbers(secs int64) timeNumbers {
 	return timeNumbers{
-		Seconds: int(secs),
-		Minutes: int(secs / secondsPerMinute),
-		Hours:   int(secs / secondsPerHour),
-		Days:    int(secs / secondsPerDay),
-		Weeks:   int(secs / secondsPerWeek),
+		Seconds: secs,
+		Minutes: secs / secondsPerMinute,
+		Hours:   secs / secondsPerHour,
+		Days:    secs / secondsPerDay,
+		Weeks:   secs / secondsPerWeek,
 	}
 }
 
@@ -248,7 +248,7 @@ func addMonthsClamped(t time.Time, months int) time.Time {
 	)
 }
 
-func (p *parser) computeTimeUnit(langForm LangForms, num int) (string, error) {
+func (p *parser) computeTimeUnit(langForm LangForms, num int64) (string, error) {
 	form, err := p.timeUnitForm(num)
 	if err != nil {
 		return "", err
@@ -261,7 +261,7 @@ func (p *parser) computeTimeUnit(langForm LangForms, num int) (string, error) {
 	return langForm["other"], nil
 }
 
-func (p *parser) timeUnitForm(num int) (string, error) {
+func (p *parser) timeUnitForm(num int64) (string, error) {
 	rule, err := identifyGrammarRules(num, p.conf.Language)
 	if err != nil {
 		return "", err
