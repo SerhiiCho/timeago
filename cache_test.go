@@ -7,7 +7,7 @@ import (
 
 // A Parse call that started before Reconfigure must not write a language set
 // built from the old translations into the cache that Reconfigure just cleared.
-func TestParseDoesNotRepopulateCacheWithStaleTranslations(t *testing.T) {
+func TestStaleTranslations(t *testing.T) {
 	t.Cleanup(func() { Reconfigure(Config{Language: "en"}) })
 
 	Reconfigure(Config{
@@ -22,15 +22,15 @@ func TestParseDoesNotRepopulateCacheWithStaleTranslations(t *testing.T) {
 	Reconfigure(Config{Language: "en"})
 
 	if _, err := stale.newLangSet(); err != nil {
-		t.Fatalf("newLangSet() error = %v", err)
+		t.Fatalf("want no error, got %v instead", err)
 	}
 
 	got, err := Parse(time.Now().Add(-time.Hour))
 	if err != nil {
-		t.Fatalf("Parse() error = %v", err)
+		t.Fatalf("want no error, got %v instead", err)
 	}
 
 	if want := "1 hour ago"; got != want {
-		t.Errorf("Parse() = %q, want %q", got, want)
+		t.Errorf("want %q, got %q instead", want, got)
 	}
 }
