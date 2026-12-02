@@ -34,7 +34,7 @@ func TestIsLocationProvided(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			conf := NewConfig("en", tc.loc, []LangSet{}, 60, 60)
+			conf := NewConfig(LangEn, tc.loc, []LangSet{}, 60, 60)
 			actual := conf.isLocationProvided()
 
 			if actual != tc.want {

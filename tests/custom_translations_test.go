@@ -17,7 +17,7 @@ func TestCustomTranslations(t *testing.T) {
 			want: "10 h a",
 			time: time.Hour * 10,
 			langSet: ago.LangSet{
-				Lang: "en",
+				Lang: ago.LangEn,
 				Ago:  "a",
 				Hour: ago.LangForms{"other": "h"},
 			},
@@ -36,7 +36,7 @@ func TestCustomTranslations(t *testing.T) {
 			want: "2 d ago",
 			time: time.Hour * 24 * 2,
 			langSet: ago.LangSet{
-				Lang: "en",
+				Lang: ago.LangEn,
 				Day:  ago.LangForms{"other": "d"},
 			},
 		},
@@ -60,7 +60,7 @@ func TestCustomTranslations(t *testing.T) {
 }
 
 func TestConfigureCustomTranslationsClearsCache(t *testing.T) {
-	ago.Reconfigure(ago.Config{Language: "en"})
+	ago.Reconfigure(ago.Config{Language: ago.LangEn})
 
 	date := unixFromPastDate(10 * time.Hour)
 	if res, err := ago.Parse(date); err != nil || res != "10 hours ago" {
@@ -69,7 +69,7 @@ func TestConfigureCustomTranslationsClearsCache(t *testing.T) {
 
 	ago.Configure(ago.Config{
 		Translations: []ago.LangSet{{
-			Lang: "en",
+			Lang: ago.LangEn,
 			Ago:  "a",
 			Hour: ago.LangForms{"other": "h"},
 		}},

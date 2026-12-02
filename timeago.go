@@ -14,10 +14,6 @@ var (
 
 	// cacheMu protects cachedJsonRes from concurrent reads and writes.
 	cacheMu sync.RWMutex
-
-	// cachedJsonRes saves parsed JSON translations to prevent
-	// parsing the same JSON file multiple times.
-	cachedJsonRes = map[string]*LangSet{}
 )
 
 // Parse coverts provided datetime into `x time ago` format.
@@ -29,10 +25,7 @@ func Parse(date any, opts ...opt) (string, error) {
 	// we grab current time as soon as we can
 	now := time.Now()
 
-	p := &parser{
-		conf:    getConfig(),
-		options: append([]opt{}, opts...),
-	}
+	p := newParser(opts)
 
 	t, err := p.dateToTime(date)
 	if err != nil {
@@ -83,12 +76,6 @@ func Reconfigure(c Config) {
 	Configure(c)
 }
 
-func clearCache() {
-	cacheMu.Lock()
-	cachedJsonRes = map[string]*LangSet{}
-	cacheMu.Unlock()
-}
-
 func getConfig() Config {
 	confMu.RLock()
 	defer confMu.RUnlock()
@@ -97,5 +84,5 @@ func getConfig() Config {
 }
 
 func defaultConfig() *Config {
-	return NewConfig("en", "UTC", []LangSet{}, 60, 60)
+	return NewConfig(LangEn, "UTC", []LangSet{}, 60, 60)
 }
