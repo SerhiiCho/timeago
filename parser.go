@@ -23,6 +23,9 @@ type parser struct {
 	langSet  *LangSet
 	options  []opt
 	isFuture bool
+
+	// cacheVersion is the cache version observed before conf was read.
+	cacheVersion uint64
 }
 
 type timeNumbers struct {
@@ -304,7 +307,9 @@ func (p *parser) newLangSet() (*LangSet, error) {
 	langSet = applyCustomTranslations(langSet, p.conf.Translations)
 
 	cacheMu.Lock()
-	cachedJsonRes[filePath] = langSet
+	if cacheVersion == p.cacheVersion {
+		cachedJsonRes[filePath] = langSet
+	}
 	cacheMu.Unlock()
 
 	return langSet, nil

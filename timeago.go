@@ -18,6 +18,12 @@ var (
 	// cachedJsonRes saves parsed JSON translations to prevent
 	// parsing the same JSON file multiple times.
 	cachedJsonRes = map[string]*LangSet{}
+
+	// cacheVersion is incremented every time the cache is cleared. It is
+	// protected by cacheMu. A Parse call stores a language set in the cache
+	// only if the version did not change since the call started, so a call
+	// that used an old configuration can't repopulate a cleared cache.
+	cacheVersion uint64
 )
 
 // Parse coverts provided datetime into `x time ago` format.
@@ -29,10 +35,7 @@ func Parse(date any, opts ...opt) (string, error) {
 	// we grab current time as soon as we can
 	now := time.Now()
 
-	p := &parser{
-		conf:    getConfig(),
-		options: append([]opt{}, opts...),
-	}
+	p := newParser(opts)
 
 	t, err := p.dateToTime(date)
 	if err != nil {
@@ -86,7 +89,29 @@ func Reconfigure(c Config) {
 func clearCache() {
 	cacheMu.Lock()
 	cachedJsonRes = map[string]*LangSet{}
+	cacheVersion++
 	cacheMu.Unlock()
+}
+
+// newParser creates the state for a single Parse call.
+func newParser(opts []opt) *parser {
+	// The version must be read before the config. If a reconfiguration
+	// lands in between, the version is already outdated and the language
+	// set is not cached.
+	version := currentCacheVersion()
+
+	return &parser{
+		conf:         getConfig(),
+		options:      append([]opt{}, opts...),
+		cacheVersion: version,
+	}
+}
+
+func currentCacheVersion() uint64 {
+	cacheMu.RLock()
+	defer cacheMu.RUnlock()
+
+	return cacheVersion
 }
 
 func getConfig() Config {
