@@ -155,7 +155,9 @@ func TestParserOptionIsEnabled(t *testing.T) {
 // A Parse call that started before Reconfigure must not write a language set
 // built from the old translations into the cache that Reconfigure just cleared.
 func TestStaleTranslations(t *testing.T) {
-	t.Cleanup(func() { Reconfigure(Config{Language: "en"}) })
+	t.Cleanup(func() {
+		Reconfigure(Config{Language: "en"})
+	})
 
 	Reconfigure(Config{
 		Language:     "en",
