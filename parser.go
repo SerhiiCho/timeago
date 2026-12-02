@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -26,6 +27,19 @@ type parser struct {
 
 	// cacheVersion is the cache version observed before conf was read.
 	cacheVersion uint64
+}
+
+func newParser(opts []opt) *parser {
+	// The version must be read before the config. If a reconfiguration
+	// lands in between, the version is already outdated and the language
+	// set is not cached.
+	version := currentCacheVersion()
+
+	return &parser{
+		conf:         getConfig(),
+		options:      append([]opt{}, opts...),
+		cacheVersion: version,
+	}
 }
 
 type timeNumbers struct {
@@ -320,11 +334,5 @@ func (p *parser) enableOption(opt opt) {
 }
 
 func (p *parser) optionIsEnabled(opt opt) bool {
-	for i := range p.options {
-		if p.options[i] == opt {
-			return true
-		}
-	}
-
-	return false
+	return slices.Contains(p.options, opt)
 }
